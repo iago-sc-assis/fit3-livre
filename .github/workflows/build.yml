@@ -1,6 +1,13 @@
 name: Compilar Fit3 Livre
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'App/**'
+      - 'Fit3Kit/**'
+      - 'web/**'
+      - 'project.yml'
 permissions:
   contents: read
 jobs:
