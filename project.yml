@@ -1,0 +1,48 @@
+name: Fit3Bridge
+options:
+  bundleIdPrefix: com.fit3bridge
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  Fit3Kit:
+    path: Fit3Kit
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  Fit3Bridge:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: App
+        excludes: [Health.entitlements]
+    dependencies:
+      - package: Fit3Kit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Fit3 Livre
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSBluetoothAlwaysUsageDescription: Conecta a Galaxy Fit3 para sincronizar dados e mostrar notificações.
+        NSHealthShareUsageDescription: Permite acessar dados do Saúde se autorizado.
+        NSHealthUpdateUsageDescription: Salva no app Saúde as medições recebidas da Galaxy Fit3.
+        UIBackgroundModes: [bluetooth-central, audio]
+    settings:
+      base:
+        # Change this if Xcode says the bundle id is taken (must be unique per Apple ID).
+        PRODUCT_BUNDLE_IDENTIFIER: br.fit3livre.companion
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        # Personal Team (free Apple ID) – set here, not only in Xcode, or xcodegen will wipe it.
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: App/Health.entitlements

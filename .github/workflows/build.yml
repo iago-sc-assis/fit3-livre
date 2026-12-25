@@ -1,0 +1,49 @@
+name: Compilar Fit3 Livre
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check protocol
+        run: |
+          node web/fit3.test.mjs
+          node web/health.test.mjs
+          cd Fit3Kit && swift run Fit3KitChecks
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project Fit3Bridge.xcodeproj -scheme Fit3Bridge -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log
+      - name: Package IPA with HealthKit entitlement
+        run: |
+          set -eu
+          APP=build/Build/Products/Release-iphoneos/Fit3Bridge.app
+          test -f "$APP/Info.plist"
+          test -d "$APP/Metadata.appintents"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          # Ad-hoc metadata only; SideStore must re-sign with a device provisioning profile.
+          codesign --force --sign - --entitlements App/Health.entitlements Payload/Fit3Bridge.app
+          codesign -d --entitlements :- Payload/Fit3Bridge.app > entitlements-built.plist
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.healthkit' entitlements-built.plist | grep true
+          zip -qry Fit3Livre.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fit3Livre-ipa
+          path: Fit3Livre.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Build-log
+          path: build.log
+          if-no-files-found: ignore

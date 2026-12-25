@@ -1,0 +1,12 @@
+.build/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.DS_Store
+.swiftpm/
+saida/
+build/
+Payload/
+*.ipa
+build.log
+Fit3Bridge.xcodeproj/
