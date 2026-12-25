@@ -136,7 +136,7 @@ check(samples?.filter { $0.kind == .steps }.map(\.value) == [8,21], "Fit3 record
 check(samples?.count == 6, "step, distance and calories for two captured intervals")
 check(HealthCodec.samples(Array(stepVector.dropLast(3)),now:healthNow) == nil, "truncated health data rejected")
 check(HealthCodec.syncAck(stepVector) == h("4202e0192704020101"), "health acknowledgement sequence")
-check(HealthCodec.controlReply(h("a202e01927e10400"))?.prefix(6) == h("e206d002d100"), "health handshake response")
+check(HealthCodec.controlReply(h("a202e01927e10400")).map { Array($0.prefix(6)) } == h("e206d002d100"), "health handshake response")
 check(HealthCodec.controlReply(h("a001e01927"))?.first == 0xe0, "health capability response")
 func healthVital(_ type: UInt8, _ field: UInt8, _ value: UInt8) -> [UInt8] {
     let t = UInt32(healthNow.timeIntervalSince1970 - 631_152_000 - 60)
